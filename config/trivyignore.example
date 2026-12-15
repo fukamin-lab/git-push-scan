@@ -1,0 +1,23 @@
+# .trivyignore - example / template
+#
+# Copy this file to ".trivyignore" in the root of the project you scan
+# and add entries for findings you have decided to accept.
+#
+# Rules for entries (please keep them):
+# - A reason comment is MANDATORY: what the finding is, where it comes
+#   from, and why it is acceptable for now.
+# - Scope as narrow as possible: a single CVE / check ID, never a whole
+#   package or scanner.
+# - A review date is MANDATORY. An ignore without an expiry becomes a
+#   permanent blind spot.
+# - NOTE: plain .trivyignore entries do NOT suppress misconfig (IaC)
+#   findings in Trivy v0.77. For vendored/generated trees, prefer
+#   scan.skip-dirs in trivy.yaml; use this file only for findings that
+#   skip-dirs cannot handle.
+#
+# --- Example entry -------------------------------------------------------
+# CVE-2026-140095 (semver 3.1.0, HIGH): present only inside a vendored
+# .venv tree bundled by a sandbox tool; the project itself does not
+# depend on semver. Justification verified 2026-12-15.
+# Review by: 2026-01-15.
+# CVE-2026-140095

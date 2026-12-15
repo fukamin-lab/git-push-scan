@@ -1,0 +1,104 @@
+# scan-kit: sample GitHub Actions workflow.
+#
+# Copy this file into YOUR repository at .github/workflows/security-scan.yml
+# (together with the config/ directory of this kit) to run the same scans
+# in CI as a backstop to the local pre-push hook. CI runs AFTER a push, so
+# it cannot replace the pre-push scan - a secret that was pushed is already
+# in the history. Treat this as a second net, and as the place to run the
+# periodic Trivy scan with a fresh DB.
+#
+# Notes:
+# - Gitleaks is run by downloading the official CLI binary directly,
+#   NOT via the official gitleaks GitHub Action. Reason: the Action has
+#   separate licensing terms and requires a license key for
+#   organization-owned repositories; the plain CLI (MIT) does not.
+# - Both tools are pinned and verified against the official checksums,
+#   same as install.sh.
+name: security-scan
+
+on:
+  push:
+  pull_request:
+  schedule:
+    # Weekly run so the Trivy DB refresh happens regularly.
+    - cron: "17 3 * * 1"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+env:
+  GITLEAKS_VERSION: "8.30.1"
+  TRIVY_VERSION: "0.77.0"
+
+jobs:
+  gitleaks:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          # Full history: `gitleaks git` scans the history, not just HEAD.
+          fetch-depth: 0
+      - name: Install gitleaks (pinned, checksum-verified)
+        run: |
+          asset="gitleaks_${GITLEAKS_VERSION}_linux_x64.tar.gz"
+          base="https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}"
+          curl -fsSL -o checksums.txt "$base/gitleaks_${GITLEAKS_VERSION}_checksums.txt"
+          curl -fsSL -o "$asset" "$base/$asset"
+          grep " $asset\$" checksums.txt | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$asset" -C "$RUNNER_TEMP/bin" gitleaks
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Scan (always --redact so reports never contain secret values)
+        run: |
+          args=(git --redact --report-format json --report-path gitleaks-report.json .)
+          if [ -f config/gitleaks.toml ]; then
+            args=(git --redact --config config/gitleaks.toml --report-format json --report-path gitleaks-report.json .)
+          fi
+          gitleaks "${args[@]}"
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: gitleaks-report
+          path: gitleaks-report.json
+          if-no-files-found: ignore
+
+  trivy:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install trivy (pinned, checksum-verified)
+        run: |
+          asset="trivy_${TRIVY_VERSION}_Linux-64bit.tar.gz"
+          base="https://github.com/aquasecurity/trivy/releases/download/v${TRIVY_VERSION}"
+          curl -fsSL -o checksums.txt "$base/trivy_${TRIVY_VERSION}_checksums.txt"
+          curl -fsSL -o "$asset" "$base/$asset"
+          grep " $asset\$" checksums.txt | sha256sum -c -
+          mkdir -p "$RUNNER_TEMP/bin"
+          tar -xzf "$asset" -C "$RUNNER_TEMP/bin" trivy
+          echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
+      - name: Cache the vulnerability DB (~1.9 GB)
+        uses: actions/cache@v4
+        with:
+          path: ~/.cache/trivy
+          key: trivy-db-${{ github.run_id }}
+          restore-keys: trivy-db-
+      - name: Filesystem scan using the kit config
+        run: |
+          # The kit config sets db.skip-update=true; in CI we explicitly
+          # allow the update so scheduled runs refresh the cached DB.
+          # exit-code 1 comes from config/trivy.yaml: HIGH/CRITICAL
+          # findings fail this job.
+          if [ -f config/trivy.yaml ]; then
+            trivy fs --config config/trivy.yaml --skip-db-update=false --output trivy-report.json .
+          else
+            trivy fs --severity HIGH,CRITICAL --exit-code 1 --scanners vuln,misconfig --skip-db-update=false --format json --output trivy-report.json .
+          fi
+      - name: Upload report
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: trivy-report
+          path: trivy-report.json
+          if-no-files-found: ignore

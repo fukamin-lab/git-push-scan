@@ -1,0 +1,44 @@
+# scan-kit Trivy config (for Trivy v0.77.0)
+#
+# IMPORTANT - config file format: in v0.77 the options are GROUPED.
+# Flat top-level keys such as `scanners:` or `skip-db-update:` are
+# SILENTLY IGNORED (verified by measurement: with flat keys the secret
+# scanner stayed on and misconfig stayed off, with no error). Use the
+# grouped form below (scan.scanners, db.skip-update, ...).
+#
+# Rationale for the values:
+# - scanners: vuln + misconfig as the base set. `secret` is OFF because
+#   secret scanning is Gitleaks' job in this kit; double coverage only
+#   adds noise and a second place where secret values can leak into
+#   reports.
+# - severity HIGH,CRITICAL + exit-code 1: without an explicit exit-code,
+#   Trivy exits 0 even when vulnerabilities are found (verified).
+# - db.skip-update: true for normal runs (fast, uses the cached DB).
+#   A periodic DB-update run overrides it with --skip-db-update=false
+#   (see scripts/run-trivy.sh --update-db).
+# - scan.skip-dirs: vendored / generated trees are not project code.
+#   Scanning them produced false project findings in testing (a vendored
+#   Dockerfile and a package that only exists inside .venv). Skip the
+#   trees instead of ignoring individual CVEs.
+#
+# NOTE on cache.dir: it is intentionally NOT set here. The config file
+# does not expand environment variables in cache.dir (verified: a
+# ${VAR} value is taken literally and the DB is then not found), and an
+# absolute path would not be portable. scripts/run-trivy.sh passes
+# --cache-dir instead (default: <kit>/.trivy-cache, override with the
+# TRIVY_CACHE_DIR environment variable).
+format: json
+severity:
+  - HIGH
+  - CRITICAL
+exit-code: 1
+scan:
+  scanners:
+    - vuln
+    - misconfig
+  skip-dirs:
+    - "**/.venv"
+    - "**/node_modules"
+    - "**/.git"
+db:
+  skip-update: true

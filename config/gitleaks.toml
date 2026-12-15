@@ -1,0 +1,85 @@
+# scan-kit Gitleaks config
+# Base: gitleaks v8.30.1 default rules (222 rules) via [extend] useDefault.
+# The custom rules below cover key types that the upstream default set does
+# NOT cover (verified by inspecting the upstream default config file).
+# Each rule states the public source its format is based on.
+title = "scan-kit"
+
+[extend]
+useDefault = true
+
+# --- Custom rules ---------------------------------------------------------
+
+# OpenRouter: no rule in the default set.
+# Format (OpenRouter official docs / public secret-format references):
+#   sk-or-v1- + 64 lowercase hex chars (73 chars total)
+[[rules]]
+id = "openrouter-api-key"
+description = "OpenRouter API key (sk-or-v1- + 64 hex). Not in gitleaks defaults."
+regex = '''\b(sk-or-v1-[a-f0-9]{64})\b'''
+keywords = ["sk-or-v1-"]
+entropy = 3.0
+
+# Tailscale: no rule in the default set.
+# Prefixes are official (Tailscale API documentation): tskey-api- (API
+# token), tskey-client- (OAuth client secret), tskey-auth- (auth key).
+# Body length/charset is not officially fixed, so require >=16 token chars.
+[[rules]]
+id = "tailscale-key"
+description = "Tailscale key (tskey-api-/tskey-client-/tskey-auth-). Not in gitleaks defaults."
+regex = '''\b(tskey-(?:api|client|auth)-[A-Za-z0-9][A-Za-z0-9_-]{15,})\b'''
+keywords = ["tskey-"]
+entropy = 3.0
+
+# Google OAuth client secret: the default gcp-api-key rule does not cover
+# the GOCSPX- format. Format corroborated by Google's own osv-scalibr
+# rules: GOCSPX- + exactly 28 chars of [A-Za-z0-9_-] (35 chars total).
+[[rules]]
+id = "google-oauth-client-secret"
+description = "Google OAuth client secret (GOCSPX- + 28 chars). Not in gitleaks defaults."
+regex = '''\b(GOCSPX-[A-Za-z0-9_-]{28})\b'''
+keywords = ["GOCSPX-"]
+entropy = 3.0
+
+# Vercel (new token formats): no rule in the default set.
+# Official Vercel changelog: prefixes vcp_ (personal), vci_ (integration),
+# vca_ (app access), vcr_ (app refresh), vck_ (AI Gateway API key),
+# followed by 20-60 alphanumeric chars in public detector implementations.
+# Legacy unprefixed 24-char tokens are intentionally NOT covered: the shape
+# is too generic and would false-positive on hashes and nonces.
+[[rules]]
+id = "vercel-token"
+description = "Vercel token with new official prefix (vcp_/vci_/vca_/vcr_/vck_). Not in gitleaks defaults."
+regex = '''\b(vc[piark]_[A-Za-z0-9]{20,60})\b'''
+keywords = ["vcp_", "vci_", "vca_", "vcr_", "vck_"]
+entropy = 3.0
+
+# Modal: no rule in the default set.
+# Official Modal docs: token id starts with ak-, token secret with as-.
+# Body length/charset is NOT officially published, so these are
+# conservative provisional rules: prefix + >=20 token chars + entropy
+# gate. They may miss shorter real tokens; treat as best-effort,
+# not complete coverage.
+[[rules]]
+id = "modal-token-secret"
+description = "Modal token secret (as- prefix, provisional: body length not officially published). Not in gitleaks defaults."
+regex = '''\b(as-[A-Za-z0-9_-]{20,})\b'''
+keywords = ["as-"]
+entropy = 3.5
+
+[[rules]]
+id = "modal-token-id"
+description = "Modal token id (ak- prefix, provisional: body length not officially published). Not in gitleaks defaults."
+regex = '''\b(ak-[A-Za-z0-9_-]{20,})\b'''
+keywords = ["ak-"]
+entropy = 3.5
+
+# Notion legacy integration token: the default notion-api-token rule only
+# matches the new ntn_ format. Legacy tokens are secret_ + 43
+# alphanumeric chars.
+[[rules]]
+id = "notion-legacy-integration-token"
+description = "Notion legacy integration token (secret_ + 43 chars). Default rule covers only the ntn_ format."
+regex = '''\b(secret_[A-Za-z0-9]{43})\b'''
+keywords = ["secret_"]
+entropy = 3.0

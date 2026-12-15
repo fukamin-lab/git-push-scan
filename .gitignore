@@ -1,0 +1,14 @@
+# Downloaded tool binaries (get them with ./install.sh)
+bin/
+
+# Trivy vulnerability DB cache (~1.9 GB)
+.trivy-cache/
+
+# Scan reports (may describe sensitive findings - never commit them)
+reports/
+gitleaks-report.json
+trivy-report.json
+*-report.json
+
+# Baseline files generated locally
+baseline.json
