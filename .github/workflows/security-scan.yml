@@ -1,4 +1,4 @@
-# scan-kit: sample GitHub Actions workflow.
+# git-push-scan: sample GitHub Actions workflow.
 #
 # Copy this file into YOUR repository at .github/workflows/security-scan.yml
 # (together with the config/ directory of this kit) to run the same scans

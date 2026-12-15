@@ -1,9 +1,9 @@
-# scan-kit Gitleaks config
+# git-push-scan Gitleaks config
 # Base: gitleaks v8.30.1 default rules (222 rules) via [extend] useDefault.
 # The custom rules below cover key types that the upstream default set does
 # NOT cover (verified by inspecting the upstream default config file).
 # Each rule states the public source its format is based on.
-title = "scan-kit"
+title = "git-push-scan"
 
 [extend]
 useDefault = true

@@ -1,4 +1,4 @@
-# scan-kit — セキュリティスキャンキット
+# git-push-scan — セキュリティスキャンキット
 
 > A small, ready-to-use security scanning kit: Gitleaks (secret scanning, with extra rules for key formats the defaults miss) and Trivy (vulnerability + IaC misconfig scanning), pinned, checksum-verified, and pre-tuned so the scans actually gate your push/CI. Works the same locally, in a git hook, and in GitHub Actions.
 
@@ -32,7 +32,7 @@ scripts/run-trivy.sh /path/to/your-repo
 ```sh
 cp hooks/pre-push /path/to/your-repo/.git/hooks/pre-push
 chmod +x /path/to/your-repo/.git/hooks/pre-push
-export SCAN_KIT_HOME=/path/to/scan-kit   # キットの置き場所
+export GIT_PUSH_SCAN_HOME=/path/to/git-push-scan   # キットの置き場所
 ```
 
 push のたびに秘密スキャンが走り、検出があれば push が止まります。キットが見つからない場合も、スキャンを黙って飛ばさず push を止める（fail-closed）動作にしています。

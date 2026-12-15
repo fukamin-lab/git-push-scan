@@ -1,4 +1,4 @@
-# scan-kit Trivy config (for Trivy v0.77.0)
+# git-push-scan Trivy config (for Trivy v0.77.0)
 #
 # IMPORTANT - config file format: in v0.77 the options are GROUPED.
 # Flat top-level keys such as `scanners:` or `skip-db-update:` are

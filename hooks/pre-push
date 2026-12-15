@@ -1,24 +1,24 @@
 #!/bin/sh
-# scan-kit: sample git pre-push hook.
+# git-push-scan: sample git pre-push hook.
 #
 # Runs the Gitleaks secret scan (with the kit config, always --redact)
 # before every push and blocks the push when a leak is found.
 #
 # Install (from the root of YOUR repository):
-#   cp /path/to/scan-kit/hooks/pre-push .git/hooks/pre-push
+#   cp /path/to/git-push-scan/hooks/pre-push .git/hooks/pre-push
 #   chmod +x .git/hooks/pre-push
 # Or, to share the hook with your team, put it in a hooks directory inside
 # your repository and point git at it:
 #   git config core.hooksPath hooks
 #
-# Set SCAN_KIT_HOME to the directory where you cloned/installed this kit.
+# Set GIT_PUSH_SCAN_HOME to the directory where you cloned/installed this kit.
 # If the kit cannot be found, the hook fails closed (push is blocked)
 # rather than silently skipping the scan.
-KIT="${SCAN_KIT_HOME:-$HOME/scan-kit}"
+KIT="${GIT_PUSH_SCAN_HOME:-$HOME/git-push-scan}"
 SCRIPT="$KIT/scripts/scan-before-push.sh"
 if [ ! -x "$SCRIPT" ]; then
-  echo "scan-kit: $SCRIPT not found or not executable." >&2
-  echo "scan-kit: set SCAN_KIT_HOME to the kit directory. Push blocked." >&2
+  echo "git-push-scan: $SCRIPT not found or not executable." >&2
+  echo "git-push-scan: set GIT_PUSH_SCAN_HOME to the kit directory. Push blocked." >&2
   exit 1
 fi
 REPO_ROOT="$(git rev-parse --show-toplevel)"

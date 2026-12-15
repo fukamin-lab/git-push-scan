@@ -1,13 +1,13 @@
 #!/usr/bin/env bash
-# scan-kit: pre-push secret scan wrapper for Gitleaks.
+# git-push-scan: pre-push secret scan wrapper for Gitleaks.
 #
 # Usage:
 #   scripts/scan-before-push.sh <repo-or-dir> [report.json]
 #   GITLEAKS_BASELINE=baseline.json scripts/scan-before-push.sh <repo-or-dir>
 #
 # Environment:
-#   SCAN_KIT_HOME   Kit root (default: the parent directory of this script)
-#   GITLEAKS_BIN    Path to the gitleaks binary (default: $SCAN_KIT_HOME/bin/gitleaks,
+#   GIT_PUSH_SCAN_HOME   Kit root (default: the parent directory of this script)
+#   GITLEAKS_BIN    Path to the gitleaks binary (default: $GIT_PUSH_SCAN_HOME/bin/gitleaks,
 #                   falling back to `gitleaks` on PATH)
 #   GITLEAKS_BASELINE  Optional baseline report; only findings not in the
 #                   baseline are reported.
@@ -22,7 +22,7 @@
 #   anything else with `gitleaks dir`.
 # - Exit code propagates: 0 = no leaks, 1 = leaks found or error.
 set -u
-KIT_ROOT="${SCAN_KIT_HOME:-$(cd "$(dirname "$0")/.." && pwd)}"
+KIT_ROOT="${GIT_PUSH_SCAN_HOME:-$(cd "$(dirname "$0")/.." && pwd)}"
 if [ -n "${GITLEAKS_BIN:-}" ]; then
   GITLEAKS="$GITLEAKS_BIN"
 elif [ -x "$KIT_ROOT/bin/gitleaks" ]; then

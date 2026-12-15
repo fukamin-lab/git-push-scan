@@ -1,4 +1,4 @@
-# SKILL: security-scan-kit
+# SKILL: git-push-scan
 
 Instructions for any AI agent (or human) operating this kit. The kit is
 product-agnostic: follow the steps with whatever shell/agent tooling you
@@ -24,7 +24,7 @@ their checksums, and ships tuned configuration plus thin wrappers.
    - Supported: Linux x86_64/arm64, macOS x86_64/arm64. On other
      platforms it stops with a reason; do not work around it by fetching
      unverified binaries from elsewhere.
-2. Set `SCAN_KIT_HOME` to the kit directory if you call the scripts from
+2. Set `GIT_PUSH_SCAN_HOME` to the kit directory if you call the scripts from
    elsewhere (the pre-push hook sample needs it).
 3. For Trivy, do one DB refresh run first (see below). The vulnerability
    DB is about 1.9 GB; normal runs must not re-download it.

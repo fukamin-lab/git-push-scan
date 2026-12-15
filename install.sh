@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# scan-kit installer.
+# git-push-scan installer.
 #
 # Downloads the pinned tool binaries from their official GitHub Releases,
 # verifies them against the official checksums file (sha256), and puts
